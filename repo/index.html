@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Классификатор сплавов — ResNet18</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>Классификатор сплавов</h1>
+          <p class="subtitle">ResNet18</p>
+        </div>
+      </div>
+
+      <div id="userBar" class="user-bar">
+        <span id="triesInfo" class="tries-badge"></span>
+        <button id="openAuthBtn" class="btn-ghost" type="button">Войти</button>
+        <button id="logoutBtn" class="btn-ghost" type="button" hidden>Выйти</button>
+      </div>
+    </header>
+
+    <div id="modelStatus" class="status-pill status-loading">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="modelStatusText">Загрузка модели (~43 МБ)...</span>
+    </div>
+
+    <section class="alloy-strip" aria-label="Классы сплавов">
+      <article class="alloy-chip chip-cast">
+        <div class="chip-thumb-wrap">
+          <img src="./assets/al_cast.jpg" alt="Литой алюминий" onerror="this.style.opacity='0'" />
+        </div>
+        <div class="chip-meta">
+          <strong>Литейный алюминий</strong>
+          <span>al_cast</span>
+        </div>
+      </article>
+
+      <article class="alloy-chip chip-deformed">
+        <div class="chip-thumb-wrap">
+          <img src="./assets/al_deformed.jpg" alt="Деформируемый алюминий" onerror="this.style.opacity='0'" />
+        </div>
+        <div class="chip-meta">
+          <strong>Деформ. алюминий</strong>
+          <span>al_deformed</span>
+        </div>
+      </article>
+
+      <article class="alloy-chip chip-titanium">
+        <div class="chip-thumb-wrap">
+          <img src="./assets/titanium.jpg" alt="Титановый сплав" onerror="this.style.opacity='0'" />
+        </div>
+        <div class="chip-meta">
+          <strong>Титан</strong>
+          <span>titanium</span>
+        </div>
+      </article>
+    </section>
+
+    <main class="workspace">
+      <section class="glass-card upload-card">
+        <div class="card-head">
+          <h2>1. Загрузите снимок образца</h2>
+          <button id="resetBtn" class="btn-link" type="button" hidden>Сбросить</button>
+        </div>
+
+        <input id="imageInput" type="file" accept="image/*" hidden />
+
+        <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Выбрать изображение сплава">
+          <div id="dropPlaceholder" class="drop-placeholder">
+            <div class="upload-icon" aria-hidden="true">⇪</div>
+            <p class="drop-title">Перетащите фото сюда или нажмите</p>
+            <p class="drop-hint">Поддерживаются JPG, PNG, WebP · Фото не отправляется на сервер</p>
+          </div>
+
+          <img id="preview" alt="Превью образца" hidden />
+        </div>
+
+        <p id="fileNameLabel" class="file-name" hidden></p>
+
+        <button id="predictBtn" class="btn-primary" type="button" disabled>
+          Определить сплав
+        </button>
+      </section>
+
+      <section class="glass-card result-card">
+        <div class="card-head">
+          <h2>2. Результат</h2>
+        </div>
+
+        <div id="resultEmpty" class="result-empty">
+          <div class="empty-ring" aria-hidden="true"></div>
+          <p>Здесь появится определённый сплав и распределение вероятностей по всем трём классам.</p>
+        </div>
+
+        <div id="resultBox" hidden>
+          <div id="winnerCard" class="winner-card">
+            <div class="winner-thumb-wrap">
+              <img id="winnerThumb" alt="" onerror="this.style.opacity='0'" />
+            </div>
+            <div class="winner-info">
+              <span class="winner-label">Вероятный класс</span>
+              <h3 id="topClassName">—</h3>
+              <span id="topClassCode" class="winner-code"></span>
+            </div>
+            <div id="topClassPct" class="winner-pct">0%</div>
+          </div>
+
+          <ul id="probList" class="prob-list"></ul>
+
+          <p class="inference-note">
+            Расчёт выполнен локально на вашем устройстве через ONNX Runtime Web.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="authModal" class="modal" hidden>
+    <div class="modal-content glass-card">
+      <button id="closeAuthBtn" class="modal-close" type="button" aria-label="Закрыть">×</button>
+      <h2>Продолжите после регистрации</h2>
+      <p class="modal-text">Вы использовали 2 бесплатные попытки. Войдите или создайте аккаунт, чтобы классифицировать дальше.</p>
+
+      <input id="emailInput" type="email" placeholder="Email" autocomplete="email" />
+      <input id="passwordInput" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password" />
+
+      <div class="auth-actions">
+        <button id="signInBtn" class="btn-primary" type="button">Войти</button>
+        <button id="signUpBtn" class="btn-accent" type="button">Регистрация</button>
+      </div>
+      <p id="authMessage" class="auth-message"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
